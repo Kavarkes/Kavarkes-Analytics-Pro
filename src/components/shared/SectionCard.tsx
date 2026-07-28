@@ -1,6 +1,6 @@
 type SectionCardProps = {
   title: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   children?: React.ReactNode;
 };
 
@@ -10,9 +10,29 @@ export default function SectionCard({
   children,
 }: SectionCardProps) {
   return (
-    <section className="rounded-3xl border border-neutral-800 bg-neutral-900/60 p-4 transition-all duration-300 hover:border-orange-500/40">
-      <header className="mb-5">
-        <h2 className="text-xl font-bold text-white">
+    <section
+  className="
+    group
+    rounded-3xl
+    border
+    border-zinc-800
+    bg-gradient-to-b
+    from-zinc-900/90
+    to-zinc-900
+    backdrop-blur-md
+    p-8
+    shadow-lg
+    shadow-black/20
+    transition-all
+    duration-300
+    hover:-translate-y-1
+    hover:shadow-xl
+    hover:border-orange-500/60
+    hover:shadow-orange-500/20
+  "
+>
+      <header className="mb-6">
+        <h2 className="text-xl font-bold text-sky-400">
           {title}
         </h2>
 

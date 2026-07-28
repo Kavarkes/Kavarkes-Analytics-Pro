@@ -30,8 +30,14 @@ const colorStyles = {
     icon: "text-violet-500",
     border: "group-hover:border-violet-500",
     glow: "group-hover:shadow-violet-500/30",
-    card: "hover:border-violet-500/60 hover:shadow-violet-500/20",
+    card: "hover:border-violet-500/50 hover:shadow-violet-500/30",
   },
+  rose: {
+  card: "hover:border-rose-600/60 hover:shadow-rose-600/20",
+  border: "group-hover:border-rose-600",
+  icon: "text-rose-600",
+  glow: "group-hover:shadow-rose-500/30",
+},
 } as const;
 
 export default function StatCard({
