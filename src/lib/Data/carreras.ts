@@ -4,23 +4,30 @@ import path from "path";
 export type CarrerasStats = {
   totalCarreras: number;
   totalPaises: number;
+  totalCiudades: number;
+};
+export type CiudadStats = {
+  ciudad: string;
+  pais: string;
+  carreras: number;
 };
 
 export function getCarrerasStats(): CarrerasStats {
   const filePath = path.join(
     process.cwd(),
-    "Archivos CSV",
+    "data",
+    "csv",
+    "races",
     "Liga Internet Carreras Totales UTF8.csv"
   );
 
   const csv = fs.readFileSync(filePath, "utf8");
 
-    const lines = csv
+  const lines = csv
     .split(/\r\n|\n|\r/)
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
 
-  // Elimina la cabecera
   const dataLines = lines.slice(1);
 
   const carreras: string[][] = [];
@@ -28,7 +35,6 @@ export function getCarrerasStats(): CarrerasStats {
   for (const line of dataLines) {
     const columns = line.split(";");
 
-    // Ignorar líneas vacías como ";;;;;;;;;"
     if (columns.length < 10) continue;
 
     if (
@@ -46,12 +52,64 @@ export function getCarrerasStats(): CarrerasStats {
     carreras.map((columns) => columns[8].trim())
   );
 
-  console.log("Número de líneas:", lines.length);
-console.log("Primera línea de datos:", dataLines[0]);
-console.log("Columnas:", dataLines[0]?.split(";"));
+  const ciudades = new Set(
+    carreras.map((columns) => columns[7].trim())
+  );
 
   return {
     totalCarreras: carreras.length,
     totalPaises: paises.size,
+    totalCiudades: ciudades.size,
   };
 }
+
+export function getCiudadesStats(): CiudadStats[] {
+  const filePath = path.join(
+    process.cwd(),
+    "data",
+    "csv",
+    "races",
+    "Liga Internet Carreras Totales UTF8.csv"
+  );
+
+  const csv = fs.readFileSync(filePath, "utf8");
+
+  const lines = csv
+    .split(/\r\n|\n|\r/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  const dataLines = lines.slice(1);
+
+  const ciudades = new Map<string, CiudadStats>();
+
+  for (const line of dataLines) {
+    const columns = line.split(";");
+
+    if (columns.length < 10) continue;
+
+    const ciudad = columns[7]?.trim();
+    const pais = columns[8]?.trim();
+
+    if (!ciudad || !pais) continue;
+
+    const key = `${ciudad}-${pais}`;
+
+    if (ciudades.has(key)) {
+      ciudades.get(key)!.carreras++;
+    } else {
+      ciudades.set(key, {
+        ciudad,
+        pais,
+        carreras: 1,
+      });
+    }
+  }
+
+  const resultado = Array.from(ciudades.values());
+
+console.log("Primeras ciudades:", resultado.slice(0, 10));
+
+return resultado;
+}
+ 

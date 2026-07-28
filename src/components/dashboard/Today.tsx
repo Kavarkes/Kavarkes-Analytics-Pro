@@ -1,6 +1,6 @@
 import Hero from "./Hero";
 import StatsGrid from "./StatsGrid";
-import { getDashboardStats } from "@/lib/data/stats";
+import { getDashboardStats } from "@/lib/Data/stats";
 import {
   Activity,
   Trophy,
@@ -10,17 +10,14 @@ import {
 
 export default function Today() {
   const stats = getDashboardStats();
-  <p className="text-white mt-6">
-  Última maratón: {stats.ultimaMaraton?.nombre}
-</p>
+
+  console.log("CIUDADES KAP:", stats.ciudades.slice(0, 5));
+
   console.log(stats);
   const dashboardStats = [
     {
       label: "Kilómetros",
-      value: stats.totalKm.toLocaleString("es-ES", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }),
+      value: Math.round(stats.totalKm).toLocaleString("es-ES"),
       icon: Activity,
       color: "orange" as const,
     },
@@ -47,6 +44,10 @@ export default function Today() {
   return (
     <main className="mx-auto max-w-7xl px-6 py-6">
       <Hero />
+
+<p className="text-white mt-6">
+  Última maratón: {stats.ultimaMaraton?.nombre}
+</p>
 
       <div className="mt-12">
         <StatsGrid stats={dashboardStats} />

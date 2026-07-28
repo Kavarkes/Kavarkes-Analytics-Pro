@@ -31,7 +31,9 @@ function parseFecha(fecha: string): Date {
 export function getMaratonesStats(): MaratonesStats {
   const filePath = path.join(
     process.cwd(),
-    "Archivos CSV",
+    "data",
+    "csv",
+    "marathons",
     "Liga Internet Maratones UTF8.csv"
   );
 
