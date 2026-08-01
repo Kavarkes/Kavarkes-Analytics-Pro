@@ -21,20 +21,67 @@ function extractLaps(xml: string): string[] {
 
 export function importTCX(xml: string): Activity {
 
-  console.log(
-    "LAPS ENCONTRADOS:",
-    (xml.match(/<Lap/g) || []).length
-  );
 
   const fechaRaw = extractValue(xml, "Time");
 
   const laps = extractLaps(xml);
 
-  console.log(
-  "PRIMER LAP:",
-  laps[0]
-);
+  let calorias = 0;
 
+let sumaFC = 0;
+
+let tiempoTotalFC = 0;
+
+let fcMaxima = 0;
+
+for (const lap of laps) {
+  
+  const tiempo = Number(
+    extractValue(lap, "TotalTimeSeconds") ?? 0
+  );
+
+  const kcal = Number(
+    extractValue(lap, "Calories") ?? 0
+  );
+
+  const fcMedia = extractNestedValue(
+    lap,
+    "AverageHeartRateBpm",
+    "Value"
+  );
+
+  const fcMax = extractNestedValue(
+    lap,
+    "MaximumHeartRateBpm",
+    "Value"
+  );
+
+  calorias += kcal;
+
+  if (fcMedia !== null) {
+    sumaFC += fcMedia * tiempo;
+    tiempoTotalFC += tiempo;
+  }
+
+  if (fcMax !== null && fcMax > fcMaxima) {
+    fcMaxima = fcMax;
+  }
+}
+
+function extractNestedValue(
+  xml: string,
+  parentTag: string,
+  childTag: string
+): number | null {
+
+  const regex = new RegExp(
+    `<${parentTag}[^>]*>[\\s\\S]*?<${childTag}>(.*?)<\\/${childTag}>[\\s\\S]*?<\\/${parentTag}>`
+  );
+
+  const match = xml.match(regex);
+
+  return match ? Number(match[1]) : null;
+}
   const distancias = laps.map(lap =>
   extractValues(lap, "DistanceMeters")[0]
 );
@@ -61,6 +108,11 @@ export function importTCX(xml: string): Activity {
   const ritmoMedio =
     tiempoSegundos / distanciaKm;
 
+const fcMedia =
+  tiempoTotalFC > 0
+    ? Math.round(sumaFC / tiempoTotalFC)
+    : undefined;
+
     console.log(
   "RITMO KAP:",
   Math.floor(ritmoMedio / 60),
@@ -68,15 +120,19 @@ export function importTCX(xml: string): Activity {
   Math.round(ritmoMedio % 60)
 );
 
+ return {
+  fecha: fechaRaw.split("T")[0],
+  fechaHora: fechaRaw,
 
-  return {
-    fecha: fechaRaw.split("T")[0],
-    deporte: "running",
+  deporte: "running",
 
-    distanciaKm,
-    tiempoSegundos,
-    ritmoMedio,
+  distanciaKm,
+  tiempoSegundos,
+  ritmoMedio,
 
-    calorias: Number(caloriasRaw ?? 0),
-  };
+  calorias: Number(caloriasRaw ?? 0),
+
+  fcMedia,
+  fcMaxima,
+};
 }

@@ -1,5 +1,6 @@
 export type Activity = {
   fecha: string;
+  fechaHora: string;
   deporte: "running";
 
   distanciaKm: number;
