@@ -5,6 +5,7 @@ import { importHistory } from "@/lib/importers/history";
 
 export default function HistoricoPage() {
     const [fileName, setFileName] = useState("");
+    const [history, setHistory] = useState<any[]>([]);
 
   return (
     <main className="max-w-4xl mx-auto p-8">
@@ -55,12 +56,11 @@ export default function HistoricoPage() {
 
                 console.log("LLAMANDO A IMPORT HISTORY");
 
-                const history = importHistory(csv);
+                const importedHistory = importHistory(csv);
 
-                console.log("HISTORIAL DEVUELTO:", history);
+                console.log("HISTORIAL DEVUELTO:", importedHistory);
 
-                importHistory(csv);
-            
+                setHistory(importedHistory);
 
             }}
             />
@@ -68,6 +68,20 @@ export default function HistoricoPage() {
         </label>
 
       </div>
+
+        {history.length > 0 && (
+            <div className="mt-8">
+
+                <h2 className="text-2xl font-bold">
+                🏃 Carreras importadas: {history.length}
+                </h2>
+
+                <pre className="mt-4 text-sm">
+                {JSON.stringify(history[0], null, 2)}
+                </pre>
+
+            </div>
+        )}
 
     </main>
   );

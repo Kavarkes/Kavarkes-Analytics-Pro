@@ -1,108 +1,93 @@
 import { Activity } from "./types";
 import Papa from "papaparse";
 
+function toNumber(value: string | undefined): number {
+  if (!value) return 0;
+
+  return Number(
+    value
+      .replace(/\./g, "")
+      .replace(",", ".")
+  );
+}
 
 export function importHistory(csv: string): Activity[] {
 
-    const csvLimpio = csv
-        .split("\n")
-        .map((linea, index) => {
+  const lineas = csv
+    .split(/\r?\n/)
+    .filter(linea => linea.trim() !== "");
 
-            if (index === 0) {
-                return linea.replace(/^"|"$/g, "");
-            }
+  if (lineas.length < 2) {
+    return [];
+  }
 
-            return linea.replace(/^"|"$/g, "");
-
-    })
-    .join("\n");
-
-
-console.log(
-  "TOTAL LINEAS CSV:",
-  csv.split("\n").length
-);
-
-  const resultado = Papa.parse(csvLimpio, {
-    header: true,
-    skipEmptyLines: true,
-  });
-
+  const headers = Papa.parse<string>(lineas[0]).data[0];
 
   const activities: Activity[] = [];
 
+  for (let i = 1; i < lineas.length; i++) {
 
-  for (const row of resultado.data as any[]) {
+    let linea = lineas[i];
 
+    if (
+      linea.startsWith('"') &&
+      linea.endsWith('"')
+    ) {
+      linea = linea.slice(1, -1);
+    }
 
-    const tipo = String(
-      row["Tipo de actividad"] ?? ""
-    )
-      .replace(/"/g, "")
-      .trim();
+    linea = linea.replace(/""/g, '"');
 
+    const values = Papa.parse<string>(linea).data[0];
 
-    if (tipo !== "Carrera") {
+    if (!values || values.length !== headers.length) {
       continue;
     }
 
+    const row = Object.fromEntries(
+      headers.map((header, index) => [
+        header,
+        values[index],
+      ])
+    ) as Record<string, string>;
 
-    const distanciaKm = Number(
-      String(row["Distancia"] ?? "0")
-        .replace(",", ".")
-    );
-
-
-    const fechaHora = String(
-      row["Fecha"] ?? ""
-    );
-
+    if (row["Tipo de actividad"] !== "Carrera") {
+      continue;
+    }
 
     const actividad: Activity = {
 
-      fecha: fechaHora.split(" ")[0],
+      fecha: row["Fecha"].split(" ")[0],
 
-      fechaHora,
+      fechaHora: row["Fecha"],
 
       deporte: "running",
 
-      distanciaKm,
+      distanciaKm: toNumber(
+        row["Distancia"]
+      ),
 
       tiempoSegundos: 0,
 
       ritmoMedio: 0,
 
-      calorias: Number(
-        row["Calorías"] ?? 0
+      calorias: toNumber(
+        row["Calorías"]
       ),
 
-      fcMedia: Number(
-        row["Frecuencia cardiaca media"] ?? 0
+      fcMedia: toNumber(
+        row["Frecuencia cardiaca media"]
       ),
 
-      fcMaxima: Number(
-        row["FC máxima"] ?? 0
+      fcMaxima: toNumber(
+        row["FC máxima"]
       ),
 
     };
 
-
     activities.push(actividad);
 
   }
-
-
-  console.log(
-    "TOTAL CARRERAS IMPORTADAS:",
-    activities.length
-  );
-
-
-  console.log(
-    "PRIMERA ACTIVIDAD:",
-    activities[0]
-  );
-
 
   return activities;
 
